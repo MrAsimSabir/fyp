@@ -1,0 +1,20 @@
+*/testModels/*
+Eva_AI_Server/models/*
+*.env
+.venv
+.pytest_cache
+# Python bytecode (Eva_AI_Server and any other Python in repo)
+__pycache__/
+*.py[cod]
+*$py.class
+.vscode
+DataSets
+testingPoints.txt
+EVA_Test_Automation
+Roadmaps
+Eva_AI_Server/scripts/allmodels.py
+Eva_AI_Server/scripts/validate_roadmaps.py
+issuesInLearningDelete.txt
+EVA_Task_Test_Data_HAMID.txt
+mongodb_installer.msi
+python_installer.exe

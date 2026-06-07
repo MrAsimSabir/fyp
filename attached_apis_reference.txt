@@ -1,0 +1,226 @@
+================================================================================
+                      EVA - ACADEMIC ASSISTANT WEB APPLICATION
+                        ATTACHED BACKEND APIS REFERENCE
+================================================================================
+
+This document details all backend API endpoints that have been fully attached 
+and integrated into the migrated React frontend application. 
+
+All endpoints point dynamically to the Node.js API Gateway (default: http://localhost:3000)
+and route through the central authenticated client: Frontend/src/services/api.js
+
+--------------------------------------------------------------------------------
+1. USER AUTHENTICATION & PROFILE APIs
+--------------------------------------------------------------------------------
+* Consumed in: Frontend/src/contexts/AuthContext.jsx
+
+  A. REGISTER NEW ACCOUNT
+     - Endpoint: POST /api/auth/register
+     - Payload:  { name, username, email, password }
+     - Response: { status: "success", message: "Registration successful. Verify your email!" }
+
+  B. USER LOGIN
+     - Endpoint: POST /api/auth/login
+     - Payload:  { email, password }
+     - Response: { status: "success", data: { tokens: { access_token, refresh_token }, user: { _id, name, username, email, is_verified } } }
+
+  C. USER PROFILE DETAILS (SESSION RESUME)
+     - Endpoint: GET /api/auth/me
+     - Headers:  Authorization: Bearer <access_token>
+     - Response: { status: "success", data: { user: { _id, name, username, email } } }
+
+  D. LOGOUT SESSION
+     - Endpoint: POST /api/auth/logout
+     - Headers:  Authorization: Bearer <access_token>
+     - Response: { status: "success", message: "Logged out successfully" }
+
+  E. TOKEN AUTO-ROTATION REFRESH
+     - Endpoint: POST /api/auth/refresh
+     - Payload:  { refresh_token }
+     - Response: { status: "success", data: { access_token, refresh_token } }
+
+  F. UPDATE USER PROFILE
+     - Endpoint: PATCH /api/profile
+     - Headers:  Authorization: Bearer <access_token>
+     - Payload:  { name, email }
+     - Response: { status: "success", data: { user } }
+
+--------------------------------------------------------------------------------
+2. DASHBOARD & TASKS MANAGEMENT APIs
+--------------------------------------------------------------------------------
+* Consumed in: Frontend/src/contexts/CalendarContext.jsx
+               Frontend/src/pages/Home.jsx
+               Frontend/src/pages/Calendar.jsx
+
+  A. FETCH DASHBOARD METRICS
+     - Endpoint: GET /api/dashboard
+     - Headers:  Authorization: Bearer <access_token>
+     - Response: { status: "success", data: { up_next: { title, day, time }, daily_progress: { completion_percentage }, learning: [...], today_schedule: [...] } }
+
+  B. LIST USER TASKS
+     - Endpoint: GET /api/tasks
+     - Headers:  Authorization: Bearer <access_token>
+     - Query Parameters:
+       * date: YYYY-MM-DD (filters tasks scheduled for specific day)
+       * priority: low/medium/high
+     - Response: { status: "success", data: { tasks: [ { _id, title, status, scheduled_date, priority, duration_minutes } ] } }
+
+  C. TOGGLE TASK COMPLETION STATUS
+     - Endpoint: PATCH /api/tasks/:id/status
+     - Headers:  Authorization: Bearer <access_token>
+     - Payload:  { status: "complete" | "pending" }
+     - Response: { status: "success", data: { task } }
+
+  D. DELETE TASK
+     - Endpoint: DELETE /api/tasks/:id
+     - Headers:  Authorization: Bearer <access_token>
+     - Response: { status: "success", message: "Task deleted successfully" }
+
+--------------------------------------------------------------------------------
+3. USER SETTINGS & LEARNING SCHEDULES TEMPLATES APIs
+--------------------------------------------------------------------------------
+* Consumed in: Frontend/src/contexts/SettingsContext.jsx
+               Frontend/src/pages/Settings.jsx
+
+  A. FETCH SETTINGS & LEARNING SCHEDULES
+     - Endpoint: GET /api/settings
+     - Headers:  Authorization: Bearer <access_token>
+     - Response: { status: "success", data: { settings: { theme, language, notifications_enabled, quiet_hours: [...] }, preferred_learning_schedules: [...] } }
+
+  B. UPDATE SETTINGS PREFERENCES
+     - Endpoint: PATCH /api/settings
+     - Headers:  Authorization: Bearer <access_token>
+     - Payload:  { theme, language, notifications_enabled, push_notifications_enabled, email_notifications_enabled, quiet_hours: [ { label, start, end, enabled } ], default_reminder_minutes, default_task_priority, default_task_duration, allow_friend_requests, show_last_active }
+     - Response: { status: "success", data: { settings } }
+
+  C. LIST LEARNING SCHEDULES
+     - Endpoint: GET /api/settings/learning-schedules
+     - Headers:  Authorization: Bearer <access_token>
+     - Response: { status: "success", data: { preferred_learning_schedules: [ { id, label, slots: [ { day_of_week, start_time, duration_minutes } ] } ] } }
+
+  D. CREATE STUDY SLOT SCHEDULE
+     - Endpoint: POST /api/settings/learning-schedules
+     - Headers:  Authorization: Bearer <access_token>
+     - Payload:  { label, slots: [ { day_of_week, start_time, duration_minutes } ] }
+     - Response: { status: "success", message: "Learning schedule created" }
+
+  E. UPDATE STUDY SLOT SCHEDULE
+     - Endpoint: PATCH /api/settings/learning-schedules/:scheduleId
+     - Headers:  Authorization: Bearer <access_token>
+     - Payload:  { label, slots: [...] }
+     - Response: { status: "success", message: "Learning schedule updated" }
+
+  F. DELETE STUDY SLOT SCHEDULE
+     - Endpoint: DELETE /api/settings/learning-schedules/:scheduleId
+     - Headers:  Authorization: Bearer <access_token>
+     - Response: { status: "success", message: "Learning schedule deleted" }
+
+--------------------------------------------------------------------------------
+4. ASSISTANT CHAT PROCESS & NLP SESSION APIs
+--------------------------------------------------------------------------------
+* Consumed in: Frontend/src/contexts/ChatContext.jsx
+               Frontend/src/pages/Chat.jsx
+
+  A. CREATE ASSISTANT CHAT SESSION
+     - Endpoint: POST /api/chat/session
+     - Headers:  Authorization: Bearer <access_token>
+     - Response: { status: "success", data: { session_id } }
+
+  B. PROCESS USER COMMAND / SPEECH TRANSCRIPTION
+     - Endpoint: POST /api/chat/process
+     - Headers:  Authorization: Bearer <access_token>
+     - Payload:  { message: "Learn python basics in 1 week", input_type: "text" | "voice" }
+     - Response: { status: "success", data: { reply: "Generated study roadmap for Python basics", voice_output: null, actions: [...] } }
+
+--------------------------------------------------------------------------------
+5. ACADEMIC LEARNING ROADMAPS APIs
+--------------------------------------------------------------------------------
+* Consumed in: Frontend/src/pages/Roadmap.jsx
+
+  A. LIST ENROLLED ROADMAP TRACKS & TOPIC NODES
+     - Endpoint: GET /api/roadmaps
+     - Headers:  Authorization: Bearer <access_token>
+     - Response: { status: "success", data: { roadmaps: [ { id, title, language, progress_percent, sessions: [ { id, title, description, status, scheduled_date, estimated_duration, resources: [ { title, url } ], session_state } ] } ] } }
+
+  B. LIST DISTINCT LANGUAGES CHECKLIST
+     - Endpoint: GET /api/roadmaps/languages
+     - Headers:  Authorization: Bearer <access_token>
+     - Response: { status: "success", data: { languages: [ { key, label } ] } }
+
+--------------------------------------------------------------------------------
+6. FRIENDS & SOCIAL COLLABORATION APIs
+--------------------------------------------------------------------------------
+* Consumed in: Frontend/src/pages/Collaboration.jsx
+
+  A. SEARCH REGISTERED USERS BY USERNAME
+     - Endpoint: GET /api/friends/search?q=<query_text>
+     - Headers:  Authorization: Bearer <access_token>
+     - Response: { status: "success", data: { users: [ { _id, name, username, relationship_status: "none" | "pending" | "accepted" | "blocked" } ] } }
+
+  B. LIST BUDDIES / FRIENDS
+     - Endpoint: GET /api/friends
+     - Headers:  Authorization: Bearer <access_token>
+     - Response: { status: "success", data: { friends: [ { friendship_id, friend: { _id, name, username } } ] } }
+
+  C. SEND FRIEND REQUEST
+     - Endpoint: POST /api/friends/request
+     - Headers:  Authorization: Bearer <access_token>
+     - Payload:  { username }
+     - Response: { status: "success", message: "Friend request sent" }
+
+  D. LIST PENDING INCOMING / OUTGOING REQUESTS
+     - Endpoint: GET /api/friends/requests?type=incoming | outgoing | all
+     - Headers:  Authorization: Bearer <access_token>
+     - Response: { status: "success", data: { requests: [ { _id, requester: { name, username }, recipient: { name, username }, status: "pending" } ] } }
+
+  E. RESPOND TO FRIEND REQUEST
+     - Endpoint: PATCH /api/friends/:friendshipId/respond
+     - Headers:  Authorization: Bearer <access_token>
+     - Payload:  { action: "accept" | "reject" }
+     - Response: { status: "success", message: "Friend request accepted/rejected" }
+
+  F. REMOVE FRIEND / UNFRIEND
+     - Endpoint: DELETE /api/friends/:friendshipId
+     - Headers:  Authorization: Bearer <access_token>
+     - Response: { status: "success", message: "Friend removed" }
+
+  G. BLOCK USER
+     - Endpoint: POST /api/friends/block/:userId
+     - Headers:  Authorization: Bearer <access_token>
+     - Response: { status: "success", message: "User blocked" }
+
+  H. LIST BLOCKED USERS
+     - Endpoint: GET /api/friends/blocked
+     - Headers:  Authorization: Bearer <access_token>
+     - Response: { status: "success", data: { blocked: [ { friendship_id, user: { _id, name, username } } ] } }
+
+  I. UNBLOCK USER
+     - Endpoint: POST /api/friends/unblock/:userId
+     - Headers:  Authorization: Bearer <access_token>
+     - Response: { status: "success", message: "User blocked" }
+
+--------------------------------------------------------------------------------
+7. PRODUCTIVITY ANALYTICS APIs
+--------------------------------------------------------------------------------
+* Consumed in: Frontend/src/pages/Analytics.jsx
+
+  A. FETCH PRODUCTIVITY AND STREAKS SUMMARY
+     - Endpoint: GET /api/analytics/productivity
+     - Headers:  Authorization: Bearer <access_token>
+     - Response: { status: "success", data: { total_completed, on_time_percentage, completion_speed_mins, active_streak } }
+
+  B. FETCH HOURLY COMPLETIONS DISTRIBUTION
+     - Endpoint: GET /api/analytics/hours
+     - Headers:  Authorization: Bearer <access_token>
+     - Response: { status: "success", data: [ { hour: "HH:00", count } ] }
+
+  C. FETCH WEEKDAY ACTIVITY LOGS DISTRIBUTION
+     - Endpoint: GET /api/analytics/days
+     - Headers:  Authorization: Bearer <access_token>
+     - Response: { status: "success", data: [ { day: "Mon", count } ] }
+
+  D. FETCH RECENT WEEKS COMPLETION TREND
+     - Endpoint: GET /api/analytics/completion-trend?weeks=4
+     - Headers:  Authorization: Bearer <access_token>
+     - Response: { status: "success", data: { weeks: 4, trend: [ { week, count, on_time } ] } }
+================================================================================

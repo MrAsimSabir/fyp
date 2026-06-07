@@ -1,0 +1,10 @@
+POST http://192.168.100.7:3000/api/auth/register
+Content-Type: application/json
+
+{
+  "name": "Areej Fatima",
+  "username": "reejaaaa",
+  "email": "f2022266861@umt.edu.pk",
+  "password": "Areej@1234",
+  "timezone": "Asia/Karachi"
+}
